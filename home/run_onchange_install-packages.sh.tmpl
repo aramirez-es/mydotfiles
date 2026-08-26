@@ -1,0 +1,35 @@
+#!/bin/sh
+# Installs CLI/terminal packages from Aptfile (apt) or Brewfile (brew bundle).
+set -eu
+
+# packages hash: {{ include "../Aptfile" | sha256sum }}
+# packages hash: {{ include "../Brewfile" | sha256sum }}
+
+os="{{ .chezmoi.os }}"
+
+case "$os" in
+  darwin)
+    if ! command -v brew >/dev/null 2>&1; then
+      echo "Homebrew not found. Install it first: https://brew.sh" >&2
+      exit 1
+    fi
+    brew bundle install --file="{{ .chezmoi.sourceDir }}/../Brewfile"
+    ;;
+  linux)
+    if ! command -v apt-get >/dev/null 2>&1; then
+      echo "This installer only supports apt-based Linux distros for now." >&2
+      exit 1
+    fi
+    packages=$(grep -v '^#' "{{ .chezmoi.sourceDir }}/../Aptfile" | grep -v '^[[:space:]]*$')
+
+    sudo apt-get update
+    # shellcheck disable=SC2086
+    sudo apt-get install -y $packages
+    ;;
+  *)
+    echo "Unsupported OS: $os" >&2
+    exit 1
+    ;;
+esac
+
+echo "Packages installed."

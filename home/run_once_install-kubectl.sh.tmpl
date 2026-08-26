@@ -1,0 +1,29 @@
+#!/bin/sh
+# Installs kubectl on Ubuntu/Debian via the official Kubernetes apt repo.
+# https://kubernetes.io/docs/tasks/tools/install-kubectl-linux/
+set -eu
+
+{{ if ne .chezmoi.os "linux" -}}
+exit 0
+{{ end -}}
+
+if command -v kubectl >/dev/null 2>&1; then
+  exit 0
+fi
+
+K8S_MINOR="v1.31" # bump occasionally to track a current stable minor
+
+sudo apt-get update
+sudo apt-get install -y ca-certificates curl gnupg
+
+sudo install -m 0755 -d /etc/apt/keyrings
+curl -fsSL "https://pkgs.k8s.io/core:/stable:/${K8S_MINOR}/deb/Release.key" \
+  | gpg --dearmor | sudo tee /etc/apt/keyrings/kubernetes-apt-keyring.gpg >/dev/null
+sudo chmod a+r /etc/apt/keyrings/kubernetes-apt-keyring.gpg
+
+echo "deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/${K8S_MINOR}/deb/ /" \
+  | sudo tee /etc/apt/sources.list.d/kubernetes.list >/dev/null
+
+sudo apt-get update
+sudo apt-get install -y kubectl
+echo "kubectl installed."

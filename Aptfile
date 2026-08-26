@@ -1,0 +1,21 @@
+# Ubuntu/Debian dependencies — CLI/terminal tooling only, language-agnostic.
+# Install with:
+#   grep -v '^#' Aptfile | xargs sudo apt install -y
+
+# Shell & prompt
+zsh
+zsh-syntax-highlighting
+zsh-autosuggestions
+zoxide
+
+# Search & file tools
+fzf
+tree
+
+# General CLI utilities
+git
+jq
+htop
+wget
+gnupg
+shellcheck
