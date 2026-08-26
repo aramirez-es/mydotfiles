@@ -1,0 +1,48 @@
+#!/bin/sh
+# Installs Docker Engine + CLI on Ubuntu/Debian via Docker's official apt repo.
+# https://docs.docker.com/engine/install/ubuntu/
+set -eu
+
+{{ if ne .chezmoi.os "linux" -}}
+exit 0
+{{ end -}}
+
+if command -v docker >/dev/null 2>&1; then
+  exit 0
+fi
+
+sudo apt-get update
+sudo apt-get install -y ca-certificates curl
+
+sudo install -m 0755 -d /etc/apt/keyrings
+sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+sudo chmod a+r /etc/apt/keyrings/docker.asc
+
+arch=$(dpkg --print-architecture)
+codename=$(. /etc/os-release && echo "$VERSION_CODENAME")
+echo "deb [arch=$arch signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu $codename stable" \
+  | sudo tee /etc/apt/sources.list.d/docker.list >/dev/null
+
+sudo apt-get update
+sudo apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+
+sudo systemctl enable docker.service
+sudo systemctl enable containerd.service
+sudo systemctl start docker.service
+
+target_user="$(id -un)"
+if [ "$target_user" != "root" ]; then
+  sudo groupadd -f docker
+  sudo usermod -aG docker "$target_user"
+  echo "Added $target_user to the docker group — log out and back in (or run 'newgrp docker') for it to take effect."
+fi
+
+if sudo docker run --rm hello-world >/dev/null 2>&1; then
+  sudo docker rmi hello-world >/dev/null 2>&1 || true
+  echo "Docker install verified (hello-world ran successfully)."
+else
+  status=$?
+  sudo docker rmi hello-world >/dev/null 2>&1 || true
+  echo "Docker smoke test failed: 'docker run hello-world' exited with status $status" >&2
+  exit 1
+fi

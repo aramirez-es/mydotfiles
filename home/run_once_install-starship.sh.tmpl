@@ -1,0 +1,14 @@
+#!/bin/sh
+# Installs Starship via the official installer.
+# https://starship.rs/guide/#step-1-install-starship
+set -eu
+
+{{ if ne .chezmoi.os "linux" -}}
+exit 0
+{{ end -}}
+
+if command -v starship >/dev/null 2>&1; then
+  exit 0
+fi
+
+curl -sS https://starship.rs/install.sh | sh -s -- -y

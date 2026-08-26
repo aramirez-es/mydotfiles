@@ -1,0 +1,13 @@
+#!/bin/sh
+# Installs mise (if missing) and syncs global tool versions from its config.
+set -eu
+
+# tools hash: {{ include "dot_config/mise/config.toml" | sha256sum }}
+
+if ! command -v mise >/dev/null 2>&1; then
+  curl -fsSL https://mise.run | sh
+fi
+
+export PATH="$HOME/.local/bin:$PATH"
+mise install
+echo "mise sync complete."

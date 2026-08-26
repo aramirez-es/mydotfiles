@@ -1,0 +1,29 @@
+#!/bin/sh
+# Installs the GitHub CLI on Ubuntu/Debian via the official GitHub CLI apt repo.
+# https://github.com/cli/cli/blob/trunk/docs/install_linux.md#debian
+set -eu
+
+{{ if ne .chezmoi.os "linux" -}}
+exit 0
+{{ end -}}
+
+if command -v gh >/dev/null 2>&1; then
+  exit 0
+fi
+
+sudo apt-get update
+sudo apt-get install -y ca-certificates wget
+
+sudo install -m 0755 -d /etc/apt/keyrings
+out=$(mktemp)
+wget -nv -O "$out" https://cli.github.com/packages/githubcli-archive-keyring.gpg
+sudo cp "$out" /etc/apt/keyrings/githubcli-archive-keyring.gpg
+sudo chmod go+r /etc/apt/keyrings/githubcli-archive-keyring.gpg
+rm -f "$out"
+
+echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" \
+  | sudo tee /etc/apt/sources.list.d/github-cli.list >/dev/null
+
+sudo apt-get update
+sudo apt-get install -y gh
+echo "gh installed."

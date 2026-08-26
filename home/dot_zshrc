@@ -1,0 +1,63 @@
+export EDITOR='vim'
+
+export PATH="$HOME/.local/bin:$HOME/bin:/usr/local/bin:$PATH"
+
+# History
+HISTFILE=$HOME/.zsh_history
+HISTSIZE=10000
+SAVEHIST=10000
+setopt histignoredups sharehistory incappendhistory
+
+# Completion
+autoload -Uz compinit
+compinit
+zstyle ':completion:*' verbose yes
+zstyle ':completion:*' group-name ''
+
+# Prompt
+eval "$(starship init zsh)"
+
+# Runtime version manager
+eval "$(mise activate zsh)"
+
+eval "$(zoxide init zsh --cmd j)"
+
+case "$(uname -s)" in
+  Darwin)
+    brew_prefix=$(brew --prefix)
+    [ -f "$brew_prefix/share/zsh-autosuggestions/zsh-autosuggestions.zsh" ] &&
+      source "$brew_prefix/share/zsh-autosuggestions/zsh-autosuggestions.zsh"
+    [ -f "$brew_prefix/opt/fzf/shell/key-bindings.zsh" ] &&
+      source "$brew_prefix/opt/fzf/shell/key-bindings.zsh"
+    [ -f "$brew_prefix/opt/fzf/shell/completion.zsh" ] &&
+      source "$brew_prefix/opt/fzf/shell/completion.zsh"
+    [ -f "$brew_prefix/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh" ] &&
+      source "$brew_prefix/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
+    unset brew_prefix
+
+    export CLICOLOR=1
+    ;;
+  Linux)
+    [ -f /usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh ] &&
+      source /usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh
+    [ -f /usr/share/doc/fzf/examples/key-bindings.zsh ] &&
+      source /usr/share/doc/fzf/examples/key-bindings.zsh
+    [ -f /usr/share/doc/fzf/examples/completion.zsh ] &&
+      source /usr/share/doc/fzf/examples/completion.zsh
+    [ -f /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ] &&
+      source /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+
+    alias ls='ls --color=auto'
+    ;;
+esac
+
+# Aliases
+alias ll='ls -lhF'
+alias lla='ll -a'
+alias ..='cd ..'
+alias ...='cd ../..'
+alias ....='cd ../../..'
+alias .....='cd ../../../..'
+
+[ -f $HOME/.config/zsh/functions.zsh ] && source $HOME/.config/zsh/functions.zsh
+[ -f $HOME/.personal-env.sh ] && source $HOME/.personal-env.sh

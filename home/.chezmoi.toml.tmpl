@@ -1,0 +1,3 @@
+[data]
+    email = {{ promptStringOnce . "email" "Git commit email" "alberto@aramirez.es" | quote }}
+    signingkey = {{ promptStringOnce . "signingkey" "GPG signing key ID" "CCB0FC8C39D3E417" | quote }}
