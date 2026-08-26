@@ -1,5 +1,11 @@
 # Aliases & Functions
 alias g='git'
+alias ll='ls -lhF'
+alias lla='ll -a'
+alias ..='cd ..'
+alias ...='cd ../..'
+alias ....='cd ../../..'
+alias .....='cd ../../../..'
 
 function take() {
     mkdir -p "$1" && cd "$1"

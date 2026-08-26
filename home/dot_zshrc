@@ -51,13 +51,5 @@ case "$(uname -s)" in
     ;;
 esac
 
-# Aliases
-alias ll='ls -lhF'
-alias lla='ll -a'
-alias ..='cd ..'
-alias ...='cd ../..'
-alias ....='cd ../../..'
-alias .....='cd ../../../..'
-
 [ -f $HOME/.config/zsh/functions.zsh ] && source $HOME/.config/zsh/functions.zsh
 [ -f $HOME/.personal-env.sh ] && source $HOME/.personal-env.sh
