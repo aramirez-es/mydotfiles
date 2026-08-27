@@ -1,5 +1,7 @@
 # Aliases & Functions
 alias g='git'
+alias gap='git add -p'
+alias gp='git push'
 alias ll='ls -lhF'
 alias lla='ll -a'
 alias ..='cd ..'
