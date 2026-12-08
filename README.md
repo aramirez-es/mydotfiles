@@ -61,6 +61,25 @@ chezmoi apply --source ~/code/mydotfiles
 before applying them. Once changes are pushed, `chezmoi update` (or a
 fresh `chezmoi init --apply`) picks them up from the remote as usual.
 
+### Pulling manual edits back into the repo
+
+When a managed file is edited in place (e.g. `~/.zshrc`, or
+`~/.claude/settings.json` updated by a tool), copy it back into the
+clone instead of letting the next `apply` overwrite it:
+
+```sh
+chezmoi status --source ~/code/mydotfiles      # list files that drifted
+chezmoi diff --source ~/code/mydotfiles        # "-" lines are your local edits
+chezmoi re-add --source ~/code/mydotfiles      # copy every drifted file back
+chezmoi re-add --source ~/code/mydotfiles ~/.zshrc   # or just one
+```
+
+`re-add` skips templates (`*.tmpl`, e.g. `private_dot_gitconfig.tmpl`),
+since the rendered file can't be turned back into the template. For
+those, port the change by hand into the template, or use
+`chezmoi merge --source ~/code/mydotfiles <file>` to resolve it in a
+three-way merge. Then review with `git diff` and commit as usual.
+
 ## Extension points
 
 Machine-specific files that aren't managed by chezmoi (therefore not present in
