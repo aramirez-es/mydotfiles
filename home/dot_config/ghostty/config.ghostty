@@ -1,1 +1,4 @@
 shell-integration = zsh
+# Remote hosts rarely know xterm-ghostty, which garbles line editing over ssh.
+# Install its terminfo there on first connect, or fall back to xterm-256color.
+shell-integration-features = ssh-terminfo,ssh-env
