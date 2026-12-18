@@ -88,6 +88,9 @@ on a given machine when needed; nothing breaks if they're absent:
 
 - `$HOME/.personal-env.sh`: sourced by `dot_zshrc`, if present.
   Environment variables and exports that shouldn't be public.
+- `~/.ssh/config.local`: included by `~/.ssh/config`. Host entries for this
+  machine. `chezmoi apply` replaces `~/.ssh/config`, so move any existing
+  entries here first.
 - `~/.claude/stack.md`: read by `home/dot_claude/CLAUDE.md`'s `<stack>`
   section if present.
 

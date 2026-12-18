@@ -48,6 +48,8 @@ case "$(uname -s)" in
       source /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
 
     alias ls='ls --color=auto'
+
+    [ -f $HOME/.config/zsh/ssh-agent.zsh ] && source $HOME/.config/zsh/ssh-agent.zsh
     ;;
 esac
 

@@ -1,0 +1,5 @@
+# Machine-specific hosts. Comes first because ssh keeps the first value it finds.
+Include ~/.ssh/config.local
+
+Host *
+    AddKeysToAgent yes
