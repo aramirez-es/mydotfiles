@@ -77,9 +77,63 @@ check_templates_render() {
   fi
 }
 
+# Two separate shells with no inherited agent must end up on the same one, and
+# an agent that is already set (desktop keyring, forwarding) must be kept.
+check_ssh_agent_shared() {
+  local name="zsh shells share one ssh-agent"
+  local snippet="$REPO_ROOT/home/dot_config/zsh/ssh-agent.zsh"
+
+  if ! command -v zsh >/dev/null 2>&1; then
+    fail "$name" "zsh not installed"
+    return
+  fi
+
+  local tmp_home first second inherited
+  tmp_home=$(mktemp -d)
+  mkdir -m 700 "$tmp_home/.ssh"
+  # A leftover socket file, as after a reboot, must not get in the way.
+  touch "$tmp_home/.ssh/agent.sock"
+
+  # shellcheck disable=SC2016 # expanded by the inner zsh
+  local report='source "$1" && ssh-add -l >/dev/null 2>&1; echo "$? ${SSH_AGENT_PID:-none}"'
+  first=$(env -u SSH_AUTH_SOCK -u SSH_AGENT_PID HOME="$tmp_home" zsh -fc "$report" zsh "$snippet" 2>&1) || true
+  second=$(env -u SSH_AUTH_SOCK -u SSH_AGENT_PID HOME="$tmp_home" zsh -fc "$report" zsh "$snippet" 2>&1) || true
+  # shellcheck disable=SC2016
+  inherited=$(env SSH_AUTH_SOCK=/existing HOME="$tmp_home" zsh -fc 'source "$1"; echo "$SSH_AUTH_SOCK"' zsh "$snippet" 2>&1) || true
+
+  # ssh-add exits 1 when it reaches an agent that holds no keys.
+  if [[ "$first" =~ ^1\ ([0-9]+)$ ]]; then
+    kill "${BASH_REMATCH[1]}"
+    if [ "$second" = "1 none" ] && [ "$inherited" = "/existing" ]; then
+      pass "$name"
+    else
+      fail "$name" "second shell: $second" "inherited socket: $inherited"
+    fi
+  else
+    fail "$name" "first shell: $first"
+  fi
+  rm -rf "$tmp_home"
+}
+
+check_ssh_config() {
+  local name="ssh config adds keys to the agent"
+  local config="$REPO_ROOT/home/private_dot_ssh/private_config"
+  local effective
+
+  if ! effective=$(ssh -G -F "$config" github.com 2>&1); then
+    fail "$name" "$effective"
+  elif grep -qx 'addkeystoagent true' <<<"$effective"; then
+    pass "$name"
+  else
+    fail "$name" "AddKeysToAgent is not enabled"
+  fi
+}
+
 main() {
   check_shellcheck
   check_templates_render
+  check_ssh_agent_shared
+  check_ssh_config
 
   echo
   if [ "$FAILURES" -eq 0 ]; then

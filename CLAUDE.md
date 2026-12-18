@@ -18,6 +18,10 @@ Personal dotfiles repo, transitioning from a long-time macOS setup to Ubuntu for
     `private_dot_gitconfig.tmpl` templates `user.email`/`user.signingkey`
     per-machine (prompted once via `home/.chezmoi.toml.tmpl`, cached
     after) since those differ across machines/keys.
+  - `home/private_dot_ssh/private_config`, `home/dot_config/zsh/ssh-agent.zsh`
+    — cache ssh key passphrases in an agent. The zsh part is Linux-only and
+    does nothing if the session already has an agent. Host entries go in the
+    unmanaged `~/.ssh/config.local`, never in this repo.
   - `home/run_onchange_install-packages.sh.tmpl` — installs from
     `Aptfile`/`Brewfile` (see below), reruns only when either file
     changes.
