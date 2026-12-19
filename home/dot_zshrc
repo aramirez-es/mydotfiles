@@ -1,5 +1,8 @@
 export EDITOR='vim'
 
+# Lets gpg ask for the key's passphrase in this terminal (e.g. over ssh)
+export GPG_TTY=$TTY
+
 export PATH="$HOME/.local/bin:$HOME/bin:/usr/local/bin:$PATH"
 
 # History
