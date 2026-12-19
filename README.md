@@ -11,6 +11,45 @@
   Homebrew's own installer may prompt for Xcode Command Line Tools if they're missing.
 - **An apt-based Linux distro, on Linux** — Ubuntu/Debian. The installer
   only supports `apt`; other package managers aren't handled.
+- **A GPG signing subkey** for the machine, created as described below.
+
+### GPG signing subkey
+
+Each machine signs commits with its own subkey. The primary key lives only
+in 1Password. Create the subkey before running `chezmoi init`, which asks
+for its fingerprint.
+
+On a trusted machine, with `master.asc` downloaded from 1Password and SSH
+access to the new machine (which needs `gpg` installed):
+
+```sh
+export GPG_TTY=$(tty)
+F=5EE98FBC93129E2D7A05F506CCB0FC8C39D3E417
+T=$(mktemp -d)
+
+gpg --homedir "$T" --import master.asc
+gpg --homedir "$T" --quick-add-key $F ed25519 sign never
+NEW=$(gpg --homedir "$T" -K --with-colons $F | awk -F: '/^fpr/{f=$10} END{print f}')
+
+gpg --homedir "$T" --export-secret-subkeys $NEW'!' | ssh <new-machine> gpg --batch --import
+gpg --homedir "$T" --armor --export-secret-keys $F > master-new.asc
+gpg --homedir "$T" --armor --export $F > public.asc
+echo $NEW'!'
+```
+
+Then:
+
+1. Replace `master.asc` in 1Password with `master-new.asc`.
+2. In GitHub's [SSH and GPG keys](https://github.com/settings/keys), delete
+   the GPG key and add it again from `public.asc`.
+3. Clean up the trusted machine:
+   ```sh
+   gpgconf --homedir "$T" --kill all
+   rm -rf "$T" master.asc master-new.asc public.asc
+   ```
+
+Keep the printed fingerprint, including the trailing `!`: it makes git use
+exactly that subkey.
 
 ## Installation
 
@@ -22,8 +61,9 @@ packages, and [mise](https://mise.jdx.dev)-managed runtimes, with
 sh -c "$(curl -fsLS get.chezmoi.io)" -- init --apply aramirez-es/mydotfiles
 ```
 
-You'll be prompted once for your git commit email and GPG signing key; the answers are cached, so
-later runs don't ask again.
+You'll be prompted once for your git commit email and GPG signing key
+(the subkey fingerprint from [Prerequisites](#gpg-signing-subkey), with its
+trailing `!`); the answers are cached, so later runs don't ask again.
 
 This installs packages from `Aptfile` (Ubuntu/apt) or `Brewfile`
 (macOS/Homebrew, auto-detected), places dotfiles into `$HOME`, installs
@@ -31,16 +71,11 @@ mise, and creates an empty `~/code` directory. Re-running `chezmoi
 apply` is idempotent and only reinstalls packages or tools when their
 source file actually changes.
 
-Two things it does *not* do:
+It does *not* set zsh as the default login shell. Run this once per machine:
 
-- **Set zsh as default login shell.** Run this once per machine:
-  ```sh
-  chsh -s "$(command -v zsh)"
-  ```
-- **Provision a GPG signing key.** `chezmoi init` only records the
-  key *ID* (into `~/.gitconfig`, via the `signingkey` prompt) but it
-  doesn't have the actual private key to install. Import it yourself
-  (from password manager) or create one before signing commits.
+```sh
+chsh -s "$(command -v zsh)"
+```
 
 ## Making changes
 
